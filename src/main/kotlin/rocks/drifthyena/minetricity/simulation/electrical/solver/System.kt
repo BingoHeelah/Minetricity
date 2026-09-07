@@ -100,3 +100,23 @@ class MonaSystem(val options: MonaSystemOptions) {
         psiWrapper = DMatrixRMaj.wrap(options.totalMatrixSize, 1, psiCurrent)
     }
 }
+
+class SimulationClock {
+    var time: Double = 0.0
+        private set
+
+    var trialTime: Double = 0.0
+        private set
+
+    fun prepareTrial(dt: Double) {
+        trialTime = time + dt
+    }
+
+    fun commit() {
+        time = trialTime
+    }
+
+    fun rollback() {
+        trialTime = time
+    }
+}
