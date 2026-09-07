@@ -120,3 +120,32 @@ class SimulationClock {
         trialTime = time
     }
 }
+
+class PsiHistory(val count: Int) {
+    val psi = DoubleArray(count * 3)
+    val rollbackBuffer = DoubleArray(count)
+
+    fun commit() {
+        System.arraycopy(psi, count, psi, count * 2, count)
+        System.arraycopy(psi, 0, psi, count, count)
+    }
+
+    fun takeSnapshot() {
+        System.arraycopy(psi, 0, rollbackBuffer, 0, count)
+    }
+
+    fun restoreSnapshot() {
+        System.arraycopy(rollbackBuffer, 0, psi, 0, count)
+    }
+
+    fun read(index: Int, order: Int = 0): Double {
+        if (index < 0) return 0.0
+
+        return when (order) {
+            0 -> psi[index]
+            1 -> psi[index + count]
+            2 -> psi[index + (count * 2)]
+            else -> error("Invalid order $order")
+        }
+    }
+}
